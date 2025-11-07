@@ -1,0 +1,110 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://radmedia.io/schemas/radflow-workflow.json",
+	"title": "RadFlow Workflow",
+	"description": "Defines a communication workflow composed of steps, events, and app-function interactions.",
+	"type": "object",
+	"properties": {
+		"workflow_id": { "type": "string" },
+		"version": { "type": "string", "default": "0.7.0" },
+		"name": { "type": "string" },
+		"description": { "type": "string" },
+		"metadata": {
+			"type": "object",
+			"properties": {
+				"created_by": { "type": "string" },
+				"created_at": { "type": "string", "format": "date-time" },
+				"updated_at": { "type": "string", "format": "date-time" },
+				"tags": { "type": "array", "items": { "type": "string" } }
+			}
+		},
+		"steps": {
+			"type": "array",
+			"items": { "$ref": "#/$defs/step" },
+			"minItems": 1
+		},
+		"initial_step": { "type": "string" }
+	},
+	"required": ["workflow_id", "steps"],
+	"$defs": {
+		"step": {
+			"type": "object",
+			"properties": {
+				"id": { "type": "string" },
+				"name": { "type": "string" },
+				"type": {
+					"type": "string",
+					"enum": ["send_message", "wait", "branch", "notify_agent", "end"]
+				},
+				"channel": {
+					"type": "string",
+					"enum": ["whatsapp", "sms", "email", "voice", "dynamic"],
+					"description": "Dynamic uses user, business, or smart preference."
+				},
+				"fallback": {
+					"type": "object",
+					"properties": {
+						"decision": {
+							"type": "string",
+							"enum": ["optimistic", "pessimistic"],
+							"default": "optimistic"
+						},
+						"order": {
+							"type": "array",
+							"items": { "type": "string", "enum": ["whatsapp", "sms", "email", "voice"] }
+						},
+						"preference_source": {
+							"type": "string",
+							"enum": ["user", "business", "smart"],
+							"default": "smart"
+						}
+					}
+				},
+				"message": { "type": "string" },
+				"function_id": {
+					"type": "string",
+					"description": "ID of the Instant App Function invoked by this step."
+				},
+				"timeout": {
+					"type": "object",
+					"properties": {
+						"duration_days": { "type": "integer", "minimum": 0 },
+						"on_timeout": { "$ref": "#/$defs/branch_set" }
+					}
+				},
+				"next": { "type": "string" },
+				"branches": { "$ref": "#/$defs/branch_set" },
+				"schedule": {
+					"type": "object",
+					"properties": {
+						"delay_days": { "type": "integer", "minimum": 0 },
+						"delay_hours": { "type": "integer", "minimum": 0 },
+						"repeat_every_days": { "type": "integer", "minimum": 0 }
+					}
+				},
+				"conditions": {
+					"type": "array",
+					"items": { "type": "string" },
+					"description": "Optional logical conditions controlling step entry."
+				}
+			},
+			"required": ["id", "type"]
+		},
+		"branch_set": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"when": {
+						"type": "string",
+						"enum": ["delivered", "engaged", "resolved", "failed", "escalated"]
+					},
+					"substatus": { "type": "string" },
+					"next": { "type": "string" },
+					"message_override": { "type": "string" }
+				},
+				"required": ["when", "next"]
+			}
+		}
+	}
+}

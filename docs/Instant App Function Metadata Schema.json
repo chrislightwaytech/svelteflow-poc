@@ -1,0 +1,70 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://radmedia.io/schemas/radflow-function.json",
+	"title": "RadFlow App Function Metadata",
+	"type": "object",
+	"properties": {
+		"function_id": { "type": "string" },
+		"version": { "type": "string", "default": "1.2.0" },
+		"name": { "type": "string" },
+		"category": {
+			"type": "string",
+			"enum": ["payment", "document_upload", "survey", "acknowledgement", "custom"]
+		},
+		"owned_by": { "type": "string" },
+		"ui_context": { "type": "string", "enum": ["instant_app"] },
+		"description": { "type": "string" },
+		"params": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"name": { "type": "string" },
+					"type": { "type": "string" },
+					"required": { "type": "boolean", "default": false },
+					"default": {},
+					"description": { "type": "string" }
+				},
+				"required": ["name", "type"]
+			}
+		},
+		"events": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"type": "string",
+						"enum": ["new", "pending", "delivered", "engaged", "resolved", "failed", "escalated"]
+					},
+					"description": { "type": "string" },
+					"substatuses": { "type": "array", "items": { "type": "string" } },
+					"payload_schema": { "type": "object" }
+				},
+				"required": ["status"]
+			}
+		},
+		"transitions": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"from": { "type": "string" },
+					"to": { "type": "string" },
+					"trigger": { "type": "string" }
+				},
+				"required": ["from", "to", "trigger"]
+			}
+		},
+		"analytics": {
+			"type": "object",
+			"properties": {
+				"success_criteria": { "type": "string" },
+				"failure_criteria": { "type": "string" },
+				"escalation_criteria": { "type": "string" },
+				"reporting_fields": { "type": "array", "items": { "type": "string" } }
+			}
+		}
+	},
+	"required": ["function_id", "name", "events"]
+}
